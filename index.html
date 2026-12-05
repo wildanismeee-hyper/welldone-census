@@ -20,7 +20,6 @@
       --indigo-hover: #4338ca;
       --rose: #e11d48;
       --rose-hover: #be123c;
-      --amber: #d97706;
       --amber-soft: #fffbeb;
       --radius: 14px;
       --radius-sm: 10px;
@@ -124,7 +123,7 @@
     .meta-input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.16); }
 
     .w-ward { width: 54px; }
-    .w-date { width: 88px; }
+    .w-date { width: 92px; }
     .w-time { width: 70px; }
     .w-peri { width: 50px; }
 
@@ -146,6 +145,8 @@
 
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
+    .btn-wa { background: #25d366; color: #fff; }
+    .btn-wa:hover { background: #1ebe5d; }
     .btn-rose { background: var(--rose); color: #fff; }
     .btn-rose:hover { background: var(--rose-hover); }
     .btn-indigo { background: var(--indigo); color: #fff; }
@@ -470,6 +471,24 @@
       font-weight: 700;
     }
 
+    .wa-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .wa-helper-note {
+      background: #f0fdf4;
+      border-bottom: 1px solid #bbf7d0;
+      color: #166534;
+      font-size: 11px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .wa-body {
       background-color: #efeae2;
       background-image: radial-gradient(#d1d5db 0.8px, transparent 0.8px);
@@ -491,7 +510,7 @@
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
     }
 
-    /* ==================== MODALS ==================== */
+    /* ==================== MODALS (PINNED HEADER/FOOTER + SMOOTH SCROLL) ==================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -665,11 +684,7 @@
       gap: 6px;
     }
 
-    .cubicle-preview-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
+    .cubicle-preview-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 
     .cubicle-preview-chip {
       background: #fff;
@@ -706,13 +721,29 @@
     .bed-chip.empty { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
     .bed-chip.selected { background: #0f172a; color: #fff; border-color: #0f172a; }
 
+    /* ==================== FOOTER ==================== */
+    .app-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 14px 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    .app-footer strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
     /* ==================== TOAST ==================== */
     .toast {
       position: fixed;
       bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 60;
+      z-index: 1200;
       background: #0f172a;
       color: #fff;
       padding: 10px 16px;
@@ -748,7 +779,7 @@
               <input id="meta-ward" class="meta-input w-ward" type="text" value="2C" aria-label="Ward Name" />
             </div>
             <div class="meta-field">
-              <input id="meta-date" class="meta-input w-date" type="text" value="4/12/26" aria-label="Date" />
+              <input id="meta-date" class="meta-input w-date" type="text" value="5/12/2026" aria-label="Date" />
             </div>
             <div class="meta-field">
               <span class="meta-label">@</span>
@@ -763,11 +794,11 @@
         </div>
 
         <div class="actions-group">
-          <button type="button" id="btn-add-new-case-header" class="btn btn-rose">⭕️ + New Case</button>
           <button type="button" id="btn-open-import" class="btn btn-indigo">📋 Paste / Import</button>
-          <button type="button" id="btn-copy-wa" class="btn btn-primary">📄 Copy WhatsApp</button>
+          <button type="button" id="btn-add-new-case-header" class="btn btn-rose">⭕️ + New Case</button>
           <button type="button" id="btn-new-shift" class="btn btn-amber">⏱️ New Shift</button>
-          <button type="button" id="btn-reset-sample" class="btn btn-ghost">🔄 Reset</button>
+          <button type="button" id="btn-copy-wa" class="btn btn-primary">📄 Copy WhatsApp</button>
+          <button type="button" id="btn-send-wa" class="btn btn-wa">✈️ Send to WhatsApp</button>
         </div>
       </div>
     </div>
@@ -787,7 +818,7 @@
         <div class="tab-group">
           <button type="button" class="tab-btn active" data-tab="beds">🛏️ Ward Beds</button>
           <button type="button" class="tab-btn" data-tab="movements">📋 Movements <span id="movements-badge" class="tab-badge">0</span></button>
-          <button type="button" class="tab-btn mobile-only" data-tab="preview">💬 WhatsApp</button>
+          <button type="button" class="tab-btn mobile-only" data-tab="preview">💬 Output</button>
         </div>
         <div class="cubicle-controls">
           <button type="button" id="btn-add-cubicle" class="btn btn-sm btn-primary">+ Add Cubicle</button>
@@ -816,11 +847,18 @@
               <div style="display:flex;align-items:center;gap:10px;">
                 <div id="wa-ward-badge" class="wa-badge">2C</div>
                 <div>
-                  <div style="font-size:14px;font-weight:700;">WhatsApp Census Preview</div>
+                  <div style="font-size:14px;font-weight:700;">WhatsApp Census Output</div>
                   <div style="font-size:11px;opacity:0.85;">Live auto-compiled output</div>
                 </div>
               </div>
-              <button type="button" id="btn-copy-wa-2" class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;">Copy</button>
+              <div class="wa-header-actions">
+                <button type="button" id="btn-copy-wa-2" class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;">Copy</button>
+                <button type="button" id="btn-send-wa-2" class="btn btn-sm btn-wa">✈️ Send</button>
+              </div>
+            </div>
+            <div class="wa-helper-note">
+              <span>💬</span>
+              <span>Tap <strong>Send</strong> to open WhatsApp directly with the census pre-filled and pick your ward group.</span>
             </div>
             <div class="wa-body">
               <div id="wa-output" class="wa-bubble"></div>
@@ -830,6 +868,11 @@
       </div>
     </div>
   </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="app-footer">
+    Welldone Census Compiler &bull; <strong>By Wildanismeee</strong>
+  </footer>
 
   <!-- ==================== ADD / EDIT PATIENT MODAL ==================== -->
   <div id="patient-modal" class="modal-backdrop hidden">
@@ -846,7 +889,7 @@
           <input type="hidden" id="pm-movement-type" value="" />
           <input type="hidden" id="pm-movement-id" value="" />
 
-          <!-- Flexible Cubicle & Bed Selector (for Ward Beds & New Cases) -->
+          <!-- Flexible Cubicle & Bed Selector -->
           <div id="pm-location-wrap">
             <div class="form-grid-2">
               <div>
@@ -862,7 +905,7 @@
             <div id="pm-bed-warning" class="warning-box hidden"></div>
           </div>
 
-          <!-- Movement-only Bed Input (for Discharge / T/O / L/O) -->
+          <!-- Movement-only Bed Input -->
           <div id="pm-movement-bed-wrap" class="hidden">
             <label class="field-label" for="pm-mov-bed">Bed Label</label>
             <input id="pm-mov-bed" class="text-input" type="text" placeholder="e.g. B1" style="font-weight:700;" />
@@ -912,7 +955,7 @@
             <label class="toggle-card">
               <div>
                 <div style="font-size:13px;font-weight:700;">New Case (⭕️)</div>
-                <div style="font-size:11px;color:var(--text-muted);">Shows in both this bed and the New case list</div>
+                <div style="font-size:11px;color:var(--text-muted);">Shows in both this bed and the New Case list</div>
               </div>
               <input id="pm-newcase" type="checkbox" />
             </label>
@@ -994,43 +1037,13 @@
     </div>
   </div>
 
-  <!-- ==================== MOVE BED MODAL ==================== -->
-  <div id="move-modal" class="modal-backdrop hidden">
-    <div class="modal-box" style="max-width:440px;">
-      <div class="modal-header">
-        <h3 class="modal-title">Move Patient to Another Bed</h3>
-        <button type="button" class="modal-close" data-close-modal="move-modal">✕</button>
-      </div>
-      <form id="move-form">
-        <div class="modal-body">
-          <input type="hidden" id="mv-src-cubicle" />
-          <input type="hidden" id="mv-src-bed" />
-          <div id="mv-info" style="font-size:13px;background:var(--surface-alt);padding:10px;border-radius:10px;border:1px solid var(--border);"></div>
-          <div>
-            <label class="field-label" for="mv-cubicle">Target Cubicle</label>
-            <select id="mv-cubicle" class="select-input"></select>
-          </div>
-          <div>
-            <label class="field-label" for="mv-bed">Target Bed Label</label>
-            <input id="mv-bed" class="text-input" type="text" required style="font-weight:700;" />
-            <div id="mv-bed-chips" class="bed-chips"></div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-ghost" data-close-modal="move-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Move Bed</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- ==================== PASTE / IMPORT MODAL ==================== -->
   <div id="import-modal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:600px;">
       <div class="modal-header">
         <div>
           <h3 class="modal-title">Paste / Import WhatsApp Census</h3>
-          <div style="font-size:11px;color:var(--text-muted);">Supports Ward 2C, Ward 4A, flexible cubicles &amp; dual-ATLR</div>
+          <div style="font-size:11px;color:var(--text-muted);">Supports Ward 2C, Ward 4A, Ward 5B, flexible cubicles &amp; dual-ATLR</div>
         </div>
         <button type="button" class="modal-close" data-close-modal="import-modal">✕</button>
       </div>
@@ -1039,6 +1052,7 @@
           <button type="button" id="btn-paste-clip" class="btn btn-sm btn-indigo">📋 Paste Clipboard</button>
           <button type="button" id="btn-load-sample-2c" class="btn btn-sm btn-ghost">Sample: Ward 2C</button>
           <button type="button" id="btn-load-sample-4a" class="btn btn-sm btn-ghost">Sample: Ward 4A</button>
+          <button type="button" id="btn-load-sample-5b" class="btn btn-sm btn-ghost">Sample: Ward 5B</button>
           <button type="button" id="btn-clear-import" class="btn btn-sm btn-ghost" style="margin-left:auto;">Clear</button>
         </div>
         <textarea id="import-textarea" class="textarea-input" rows="10" placeholder="Paste any WhatsApp census here..."></textarea>
@@ -1079,7 +1093,7 @@
       'use strict';
 
       // ==================== 1. CONSTANTS & TEAM DEFINITIONS ====================
-      const STORAGE_KEY = 'welldone_census_v2';
+      const STORAGE_KEY = 'welldone_census_v6';
 
       const TEAMS = {
         red:    { id: 'red',    name: 'Paeds',  emoji: '🔴', cls: 'team-red',    specialists: ['Ms Azua', 'Mr Anas', 'Mr Farhan'] },
@@ -1094,7 +1108,7 @@
       const SUMMARY_TEAM_ORDER = ['yellow', 'red', 'blue', 'green', 'purple', 'grey'];
       const CUBICLE_PRESETS = ['Cubicle 1', 'Paeds Cubicle', 'Adult Cubicle', 'Acute', 'Subacute', 'Isolation'];
 
-      // Build specialist lookup maps (exact lowercase + stripped-title surname/name)
+      // Specialist normalization maps (exact + title-stripped surname)
       const SPECIALIST_EXACT_MAP = {};
       const SPECIALIST_CORE_MAP = {};
       TEAM_ORDER.forEach(function (tKey) {
@@ -1211,6 +1225,93 @@ L/O: 0
 🟢 Arthro : 2
 🟣 Onco : 2`;
 
+      const SAMPLE_5B = `*CENSUS 5B 5/12/2026 @1920H*
+
+Total Pt: 35
+Primary: 35
+Peri: 0
+Lodger : 0
+Discharge: 3
+AOR: 0
+New case: 2
+T/I: 1
+T/O: 0
+L/O: 0
+
+*Cubicle 1 (6)*
+🟡 B1 Razali (Mr Fauzan)
+🟣 B2 Hamid (Mr Afif) 
+🟡 B3 Thaqif (Ms Bong)
+🟣 B4 Asrul B4 (Mr Su) ⭕️
+🔵 B5 Mohd Yusof (Mr Tan)
+🟢 B6 Choo (Mr Taufiq)
+
+*Cubicle 2 (6)*
+ ⚪️/🟢 B7 Rawi (Prof Nazri/Mr Nawawi)
+🟡 B8 Azharudin (Mr Faizal)
+🟣 B9 Amir (Mr Afif)
+🟡 B10 Zulkifli (Mr Fauzan) 
+🔴 B11 Soo (Miss Azua)
+🔵 B12 Aniq (Mr Tan) 
+
+*Acute (6)*
+🟢 B13 Akmal Syahmi (Mr Nawawi) 
+🔵 B14 Azmi (Mr Tan)
+🟡 B15 Johari (Mr Faizal)
+🔴 B16 Hanafi (Mr Farhan) 
+🔴B17 Mohamad Hafiz (Mr Farhan)⭕️
+🟣 B18 Haziq Zakwan (Mr Afif)
+
+*Subacute (6)*
+🟡 B19 Fazirul (Mr Fauzan) 
+🟡 B20 Aidil (Mr Mara)
+🟡 B21 Khairuddin (Ms Bong)
+🔵 B22 muhammad Anuar (Mr Tan)
+🟢 B23 Hanif (Mr Aizat) 
+🟢 B24 Shahrul (Mr Aizat)
+
+*Cubicle 5 (6)*
+🟢 B25 Norazlan (Mr Aizat)
+🟡 B26 Foo Jong (Ms Bong)
+🟡 B27 Haziq (Mr Fauzan) 
+🟢 B28 Amirun (Mr Aizat) 
+🔴 B29 Alif Najmi (Mr Anas )
+🟣 B30 Farid (Mr Afif) 
+
+*Cubicle 6 (5)*
+🟡B31 Sabrisham (Ms Bong)
+🟡B32 Muhammad Amir Hakim (Mr Fauzan)
+🔵 B33 Ahmad Ali (Mr Tan)
+🔴B35 Lim Kee Cheong (Mr Anas) 
+🔵B36 Nasri (Mr Tan)
+
+*L/O (0)*
+
+*AOR (0)*
+
+*T/I (1)*
+🟡B31 Sabrisham (Ms Bong)
+From burn unit
+
+*T/O (0)*
+
+*DISCHARGE (3)*
+🟢B32 Hong Leong (Mr Aizat)
+🔵 B34 Mior Suhaimi (Mr Tan)
+🟣 B4 Mohamad (Mr Afif) 
+
+*NEW CASE (2)*
+🔴B17 Mohamad Hafiz (Mr Farhan)⭕️ 
+🟣B4 Asrul (Mr Su) ⭕️
+
+Total: 35
+🟡 Spine: 12
+🔵 Sports: 6
+🔴 Paeds: 5
+🟢 Arthro: 6+1
+🟣 Onco: 5
+⚪️ ATLR: 1`;
+
       function uid(prefix) {
         return (prefix || 'id') + '_' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36);
       }
@@ -1249,10 +1350,10 @@ L/O: 0
         seat(c2, 'B12', { name: 'Fatimah Hassan',   team: 'yellow', alsoAtlr: false, specialist: 'Mr Faizal', isNewCase: false, isTI: false, notes: '' });
 
         seat(c3, 'B18', { name: 'Hoi Swee Sam',     team: 'yellow', alsoAtlr: false, specialist: 'Mr Farhan', isNewCase: false, isTI: false, notes: '' });
-        seat(c6, 'B31', { name: 'Ho Yen Choo',      team: 'green',  alsoAtlr: false, specialist: 'Mr Nawawi', isNewCase: false, isTI: false, notes: '' });
+        seat(c6, 'B31', { name: 'Ho Yen Choo',      team: 'green',  alsoAtlr: true,  specialist: 'Mr Nawawi', isNewCase: false, isTI: false, notes: '' });
 
         return {
-          meta: { ward: '2C', date: '4/12/26', time: '2100H', peri: '' },
+          meta: { ward: '2C', date: '5/12/2026', time: '2100H', peri: '' },
           cubicles: [c1, c2, c3, c4, c5, c6],
           movements: {
             discharge: [
@@ -1269,13 +1370,15 @@ L/O: 0
         };
       }
 
-      // ==================== 2. STATE MANAGEMENT ====================
+      // ==================== 2. STATE & STORAGE RECOVERY ====================
       function validateState(obj) {
         if (!obj || typeof obj !== 'object') return null;
         if (!obj.meta || typeof obj.meta !== 'object') return null;
         if (!Array.isArray(obj.cubicles)) return null;
         for (let i = 0; i < obj.cubicles.length; i++) {
-          if (!obj.cubicles[i] || !Array.isArray(obj.cubicles[i].beds)) return null;
+          if (!obj.cubicles[i] || typeof obj.cubicles[i].name !== 'string' || !Array.isArray(obj.cubicles[i].beds)) {
+            return null;
+          }
         }
         if (!obj.movements || typeof obj.movements !== 'object') {
           obj.movements = { discharge: [], to: [], lo: [] };
@@ -1295,7 +1398,8 @@ L/O: 0
             if (valid) return valid;
           }
         } catch (err) {
-          console.error('Load state error:', err);
+          console.error('Storage recovery triggered:', err);
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
         }
         return createSampleState();
       }
@@ -1316,7 +1420,6 @@ L/O: 0
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err) {
           console.error('Save state error:', err);
-          showToast('Could not save to browser storage', '⚠️');
         }
         renderAll();
       }
@@ -1527,18 +1630,22 @@ L/O: 0
 
       // ==================== 4. RENDERING ====================
       function renderAll() {
-        document.getElementById('meta-ward').value = state.meta.ward || '';
-        document.getElementById('meta-date').value = state.meta.date || '';
-        document.getElementById('meta-time').value = String(state.meta.time || '').replace(/^@/, '');
-        document.getElementById('meta-peri').value = state.meta.peri !== undefined ? state.meta.peri : '';
-        document.getElementById('wa-ward-badge').textContent = state.meta.ward || '2C';
+        try {
+          document.getElementById('meta-ward').value = state.meta.ward || '';
+          document.getElementById('meta-date').value = state.meta.date || '';
+          document.getElementById('meta-time').value = String(state.meta.time || '').replace(/^@/, '');
+          document.getElementById('meta-peri').value = state.meta.peri !== undefined ? state.meta.peri : '';
+          document.getElementById('wa-ward-badge').textContent = state.meta.ward || '2C';
 
-        renderSummaryBar();
-        renderTeamFilterBar();
-        renderBeds();
-        renderMovements();
-        document.getElementById('wa-output').textContent = compileWhatsAppText();
-        updateTabVisibility();
+          renderSummaryBar();
+          renderTeamFilterBar();
+          renderBeds();
+          renderMovements();
+          document.getElementById('wa-output').textContent = compileWhatsAppText();
+          updateTabVisibility();
+        } catch (err) {
+          console.error('Render error:', err);
+        }
       }
 
       function renderSummaryBar() {
@@ -1638,11 +1745,10 @@ L/O: 0
                   '</div>' +
                   '<div class="patient-actions">' +
                     '<button type="button" class="act-btn" data-action="edit-patient" data-cubicle="' + escapeHtml(cub.id) + '" data-bed-id="' + escapeHtml(bed.id) + '">Edit</button>' +
-                    '<button type="button" class="act-btn" data-action="move-bed" data-cubicle="' + escapeHtml(cub.id) + '" data-bed-id="' + escapeHtml(bed.id) + '">Move</button>' +
-                    '<button type="button" class="act-btn act-dc" data-action="to-movement" data-type="discharge" data-cubicle="' + escapeHtml(cub.id) + '" data-bed-id="' + escapeHtml(bed.id) + '">D/C</button>' +
+                    '<button type="button" class="act-btn act-dc" data-action="to-movement" data-type="discharge" data-cubicle="' + escapeHtml(cub.id) + '" data-bed-id="' + escapeHtml(bed.id) + '">Discharge</button>' +
                     '<button type="button" class="act-btn act-to" data-action="to-movement" data-type="to" data-cubicle="' + escapeHtml(cub.id) + '" data-bed-id="' + escapeHtml(bed.id) + '">T/O</button>' +
                     '<button type="button" class="act-btn act-lo" data-action="to-movement" data-type="lo" data-cubicle="' + escapeHtml(cub.id) + '" data-bed-id="' + escapeHtml(bed.id) + '">L/O</button>' +
-                    '<button type="button" class="act-btn act-del" data-action="clear-bed" data-cubicle="' + escapeHtml(cub.id) + '" data-bed-id="' + escapeHtml(bed.id) + '" title="Vacate bed">✕</button>' +
+                    '<button type="button" class="act-btn act-del" data-action="clear-bed" data-cubicle="' + escapeHtml(cub.id) + '" data-bed-id="' + escapeHtml(bed.id) + '" title="Delete patient">✕</button>' +
                   '</div>' +
                 '</div>';
             }
@@ -1696,7 +1802,6 @@ L/O: 0
               '</div>' +
               '<div style="display:flex;flex-wrap:wrap;gap:5px;flex-shrink:0;">' +
                 '<button type="button" class="btn btn-xs btn-ghost" data-action="edit-patient" data-cubicle="' + escapeHtml(item.cubicle.id) + '" data-bed-id="' + escapeHtml(item.bed.id) + '">Edit</button>' +
-                '<button type="button" class="btn btn-xs btn-ghost" data-action="move-bed" data-cubicle="' + escapeHtml(item.cubicle.id) + '" data-bed-id="' + escapeHtml(item.bed.id) + '">Move Bed</button>' +
                 '<button type="button" class="btn btn-xs btn-ghost" data-action="unmark-newcase" data-cubicle="' + escapeHtml(item.cubicle.id) + '" data-bed-id="' + escapeHtml(item.bed.id) + '">Remove ⭕️ Flag</button>' +
               '</div>' +
             '</div>';
@@ -1709,7 +1814,7 @@ L/O: 0
           '<div class="card">' +
             '<div class="card-header">' +
               '<div class="card-title-wrap">' +
-                '<span class="card-title">⭕️ New case</span>' +
+                '<span class="card-title">⭕️ New Case</span>' +
                 '<span class="count-badge ' + (s.newCaseCount > 0 ? 'has-items' : '') + '">' + s.newCaseCount + '</span>' +
               '</div>' +
               '<button type="button" class="btn btn-sm btn-rose" data-action="add-new-case">+ Add New Case</button>' +
@@ -1945,7 +2050,6 @@ L/O: 0
         });
       }
 
-      // ==================== 6. CUBICLE & MOVE MODALS ====================
       function openAddCubicleModal() {
         const presetsEl = document.getElementById('cubicle-presets');
         presetsEl.innerHTML = CUBICLE_PRESETS.map(function (name) {
@@ -1966,35 +2070,6 @@ L/O: 0
         setTimeout(function () { document.getElementById('ac-name').focus(); }, 40);
       }
 
-      function openMoveModal(cubId, bedId) {
-        const cub = findCubicle(cubId);
-        const bed = findBed(cub, bedId);
-        if (!bed || !bed.patient) return;
-
-        document.getElementById('mv-src-cubicle').value = cubId;
-        document.getElementById('mv-src-bed').value = bedId;
-        document.getElementById('mv-info').textContent = 'Moving ' + bed.patient.name + ' (currently in ' + cub.name + ' • ' + bed.label + ')';
-
-        const sel = document.getElementById('mv-cubicle');
-        sel.innerHTML = state.cubicles.map(function (c) {
-          return '<option value="' + escapeHtml(c.id) + '"' + (c.id === cubId ? ' selected' : '') + '>' + escapeHtml(c.name) + '</option>';
-        }).join('');
-        document.getElementById('mv-bed').value = bed.label;
-        renderMoveBedChips();
-        document.getElementById('move-modal').classList.remove('hidden');
-      }
-
-      function renderMoveBedChips() {
-        const cubId = document.getElementById('mv-cubicle').value;
-        const cub = findCubicle(cubId);
-        if (!cub) return;
-        document.getElementById('mv-bed-chips').innerHTML = cub.beds.map(function (b) {
-          const occ = !!b.patient;
-          return '<button type="button" class="bed-chip ' + (occ ? '' : 'empty') + '" data-mv-bed="' + escapeHtml(b.label) + '">' +
-            escapeHtml(b.label) + (occ ? ' (occ)' : ' ✓') + '</button>';
-        }).join('');
-      }
-
       function openConfirm(title, message, onConfirm) {
         document.getElementById('confirm-title').textContent = title;
         document.getElementById('confirm-msg').textContent = message;
@@ -2002,9 +2077,8 @@ L/O: 0
         document.getElementById('confirm-modal').classList.remove('hidden');
       }
 
-      // ==================== 7. STRICT 8-RULE WHATSAPP PARSER ====================
+      // ==================== 6. BULLETPROOF WHATSAPP PARSER ====================
       function detectTeamInfo(line) {
-        // Must start with a team color emoji (allowing optional leading spaces or bullets)
         const trimmed = line.trim();
         if (!/^[🔴🟣🔵🟡⚪🟢⬜⚫🩶🔘]/.test(trimmed)) return null;
 
@@ -2028,20 +2102,16 @@ L/O: 0
         if (!inner) return { specialist: '', notes: '' };
 
         const lower = inner.toLowerCase();
-        // 1. Exact match against known specialists
         if (SPECIALIST_EXACT_MAP[lower]) {
           return { specialist: SPECIALIST_EXACT_MAP[lower], notes: '' };
         }
-        // 2. Match ignoring Mr/Ms/Miss/Mrs/Dr/Prof title variations (e.g. "Miss Nadiah" -> "Ms Nadiah")
         const core = inner.replace(/^(mr|ms|miss|mrs|dr|prof)\.?\s+/i, '').trim().toLowerCase();
         if (core && SPECIALIST_CORE_MAP[core]) {
           return { specialist: SPECIALIST_CORE_MAP[core], notes: '' };
         }
-        // 3. Preserved custom specialist if it starts with a doctor/title prefix (e.g. "Mr Asyraf")
         if (/^(mr|ms|miss|mrs|dr|prof)\.?\s+[a-z]/i.test(inner)) {
           return { specialist: inner, notes: '' };
         }
-        // 4. Otherwise treat as clinical note (e.g. "d ortho peri")
         return { specialist: '', notes: inner };
       }
 
@@ -2049,7 +2119,6 @@ L/O: 0
         const info = detectTeamInfo(line);
         if (!info) return null;
 
-        // Strip leading team emojis & optional slash separator
         const withoutEmoji = line
           .replace(/^[🔴🟣🔵🟡🟢⚪⬜⚫🩶🔘\uFE0F\s/]+/, '')
           .trim();
@@ -2057,7 +2126,6 @@ L/O: 0
         const isNewCase = line.indexOf('⭕') !== -1;
         const cleaned = withoutEmoji.replace(/⭕️|⭕|\*/g, ' ').trim();
 
-        // Match bed label (B2, b30, B10, Cot 1) with or without space
         let bedLabel = '';
         let rest = '';
         const stdBed = cleaned.match(/^(b\s*\d+[a-z]?)\b/i);
@@ -2100,8 +2168,55 @@ L/O: 0
         };
       }
 
+      function normalizeNameForMatch(name) {
+        return String(name || '')
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9\s]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function findExistingBedPatient(cubicles, parsed) {
+        const parsedBedNorm = cleanBedLabel(parsed.bedLabel).toUpperCase();
+        const parsedNormName = normalizeNameForMatch(parsed.patient.name);
+        const parsedFirstWord = parsedNormName ? parsedNormName.split(' ')[0] : '';
+
+        const sameBedMatches = [];
+        for (let c = 0; c < cubicles.length; c++) {
+          const cub = cubicles[c];
+          for (let b = 0; b < cub.beds.length; b++) {
+            const bed = cub.beds[b];
+            if (!bed.patient) continue;
+            if (cleanBedLabel(bed.label).toUpperCase() === parsedBedNorm) {
+              sameBedMatches.push(bed);
+            }
+          }
+        }
+
+        for (let i = 0; i < sameBedMatches.length; i++) {
+          const bed = sameBedMatches[i];
+          const existingNormName = normalizeNameForMatch(bed.patient.name);
+          const existingFirstWord = existingNormName ? existingNormName.split(' ')[0] : '';
+
+          if (parsedFirstWord && existingFirstWord && existingFirstWord === parsedFirstWord) {
+            return bed.patient;
+          }
+          if (parsedNormName && existingNormName &&
+              (existingNormName.indexOf(parsedNormName) !== -1 || parsedNormName.indexOf(existingNormName) !== -1)) {
+            return bed.patient;
+          }
+        }
+
+        if (sameBedMatches.length === 1 && sameBedMatches[0].patient.team === parsed.patient.team) {
+          return sameBedMatches[0].patient;
+        }
+
+        return null;
+      }
+
       function parseCensusText(text) {
-        const lines = String(text || '').split(/\r?\n/).slice(0, 600);
+        const lines = String(text || '').split(/\r?\n/).slice(0, 500);
         const newCubicles = [];
         const newMovements = { discharge: [], to: [], lo: [] };
         const pendingNewCases = [];
@@ -2109,23 +2224,20 @@ L/O: 0
         const newMeta = { ward: state.meta.ward, date: state.meta.date, time: state.meta.time, peri: '' };
         let wardFound = false;
 
-        let mode = null; // 'cubicle' | 'newCase' | 'discharge' | 'ti' | 'to' | 'lo' | 'aor'
+        let mode = null;
         let currentCubicle = null;
         let hasSeenContent = false;
         let inFooter = false;
 
         for (let i = 0; i < lines.length; i++) {
-          // STEP 1: Trim line; skip if empty
           const rawLine = lines[i].trim();
           if (!rawLine) continue;
-
-          // STEP 4 (early exit): If we already entered the bottom footer, skip ALL remaining lines
           if (inFooter) continue;
 
           const stripped = rawLine.replace(/^[*_>~\s]+|[*_~\s]+$/g, '').trim();
           if (!stripped) continue;
 
-          // STEP 2: Top Census title line (contains 'census' case-insensitive)
+          // 1. Census header line
           if (/census/i.test(stripped)) {
             const headerMatch = stripped.match(/census\s+([^\s]+)(?:\s+([^\s@]+))?(?:\s*@?\s*([^\s]+))?/i);
             if (headerMatch) {
@@ -2137,22 +2249,22 @@ L/O: 0
             continue;
           }
 
-          // STEP 3: Skip divider lines (─, -, =, _, •, or whitespace)
+          // 2. Skip divider lines
           if (/^[\s─━═\-_*•·=~\u2500-\u257F]+$/.test(rawLine)) continue;
 
-          // STEP 4: Bottom footer cutoff (Total: X after any cubicle/movement section)
-          if (hasSeenContent && /^total\s*[:=]\s*\d*/i.test(stripped)) {
+          // 3. Bottom footer cutoff after cubicles/movements
+          if (hasSeenContent && /^total(?:\s*pt)?\s*[:=]\s*\d*/i.test(stripped)) {
             inFooter = true;
             continue;
           }
 
-          // STEP 5: ALWAYS skip team tally lines regardless of position
+          // 4. Skip bottom team tally lines
           if (/^(?:[🔴🟣🔵🟡⚪🟢]\uFE0F?\s*)*(spine|paeds?|sports?|arthro|onco|atlr)\s*[:=]\s*\d*/i.test(stripped)) {
             continue;
           }
 
-          // STEP 6: ALWAYS skip summary stat lines (requiring ':' or '=')
-          const statMatch = stripped.match(/^(total|primary|peri|discharge|aor|new\s*cases?\(?s?\)?|t\/i|t\/o|l\/o)\s*[:=]\s*(.*)$/i);
+          // 5. Skip top summary stat lines
+          const statMatch = stripped.match(/^(total(?:\s*pt)?|primary|peri|lodger|discharge|aor|new\s*cases?\(?s?\)?|t\/i|t\/o|l\/o)\s*[:=]\s*(.*)$/i);
           if (statMatch) {
             if (statMatch[1].toLowerCase() === 'peri') {
               const numM = statMatch[2].match(/\d+/);
@@ -2161,7 +2273,7 @@ L/O: 0
             continue;
           }
 
-          // STEP 7: Skip standalone ward lines (e.g. 'Ward 4A', 'Ward 2C')
+          // 6. Skip standalone ward lines (e.g. "Ward 4A")
           const wardMatch = stripped.match(/^ward\s+([a-z0-9\-]+)$/i);
           if (wardMatch) {
             if (!wardFound) {
@@ -2171,7 +2283,7 @@ L/O: 0
             continue;
           }
 
-          // STEP 8: Detect movement section headers
+          // 7. Movement section headers
           const secClean = rawLine.replace(/^[>\s🍀*_~]+|[*_~\s]+$/g, '').trim();
           if (/^new\s*cases?(\(s\))?(\s*\(\s*\d+\s*\))?$/i.test(secClean)) {
             mode = 'newCase'; currentCubicle = null; hasSeenContent = true; continue;
@@ -2192,7 +2304,7 @@ L/O: 0
             mode = 'aor'; currentCubicle = null; hasSeenContent = true; continue;
           }
 
-          // STEP 9: Detect patient lines BEFORE cubicle headers (any line starting with a team emoji NEVER becomes a cubicle)
+          // 8. Patient lines (any line starting with a team emoji NEVER becomes a cubicle header)
           if (detectTeamInfo(rawLine)) {
             const parsed = parsePatientLine(rawLine);
             if (parsed) {
@@ -2245,7 +2357,7 @@ L/O: 0
             continue;
           }
 
-          // STEP 10: Cubicle headers (ONLY reachable if line did NOT start with a team color emoji)
+          // 9. Cubicle headers
           const hasMarker = /^(?:🍀|>|\*🍀)/.test(rawLine);
           const hasTrailingCount = /\(\s*\d+\s*\)\s*$/.test(secClean);
           const hasCubicleKeyword = /\b(cubicle|acute|subacute|ortho|paeds|adult|isolation|hdw|icu|bay|room)\b/i.test(secClean);
@@ -2261,85 +2373,13 @@ L/O: 0
           }
         }
 
-        // Sync pending *New Case* entries with existing cubicle patients (bed label + first word of name)
+        // Deduplicate & sync *NEW CASE* entries
         for (let i = 0; i < pendingNewCases.length; i++) {
           const nc = pendingNewCases[i];
-          const ncFirstWord = (nc.patient.name || '').trim().split(/\s+/)[0].toLowerCase();
-          let matched = false;
-
-          for (let c = 0; c < newCubicles.length && !matched; c++) {
-            const cub = newCubicles[c];
-            for (let b = 0; b < cub.beds.length; b++) {
-              const bed = cub.beds[b];
-              if (!bed.patient) continue;
-              const bedFirstWord = (bed.patient.name || '').trim().split(/\s+/)[0].toLowerCase();
-              if (bed.label.toLowerCase() === nc.bedLabel.toLowerCase() && bedFirstWord === ncFirstWord) {
-                bed.patient.isNewCase = true;
-                matched = true;
-                break;
-              }
-            }
-          }
-
-          if (!matched) {
-            if (newCubicles.length === 0) {
-              newCubicles.push({ id: uid('cub'), name: 'Cubicle 1', beds: [] });
-            }
-            nc.patient.isNewCase = true;
-            // Place into first cubicle with a free bed, or append to first cubicle
-            let placed = false;
-            for (let c = 0; c < newCubicles.length && !placed; c++) {
-              const emptyBed = newCubicles[c].beds.find(function (b) { return !b.patient; });
-              if (emptyBed) {
-                emptyBed.label = nc.bedLabel;
-                emptyBed.patient = nc.patient;
-                placed = true;
-              }
-            }
-            if (!placed) {
-              newCubicles[0].beds.push({
-                id: uid('bed'),
-                label: nc.bedLabel,
-                patient: nc.patient
-              });
-            }
-          }
-        }
-
-        // Sync pending *New Case* entries with existing cubicle patients (no duplicates)
-        for (let i = 0; i < pendingNewCases.length; i++) {
-          const nc = pendingNewCases[i];
-          let matched = false;
-          // 1st pass: match by bed + name
-          for (let c = 0; c < newCubicles.length && !matched; c++) {
-            const cub = newCubicles[c];
-            for (let b = 0; b < cub.beds.length; b++) {
-              const bed = cub.beds[b];
-              if (bed.patient &&
-                  bed.label.toLowerCase() === nc.bedLabel.toLowerCase() &&
-                  bed.patient.name.toLowerCase() === nc.patient.name.toLowerCase()) {
-                bed.patient.isNewCase = true;
-                matched = true;
-                break;
-              }
-            }
-          }
-          // 2nd pass: match by name only
-          if (!matched) {
-            for (let c = 0; c < newCubicles.length && !matched; c++) {
-              const cub = newCubicles[c];
-              for (let b = 0; b < cub.beds.length; b++) {
-                const bed = cub.beds[b];
-                if (bed.patient && bed.patient.name.toLowerCase() === nc.patient.name.toLowerCase()) {
-                  bed.patient.isNewCase = true;
-                  matched = true;
-                  break;
-                }
-              }
-            }
-          }
-          // If still not found, add to first cubicle
-          if (!matched) {
+          const existing = findExistingBedPatient(newCubicles, nc);
+          if (existing) {
+            existing.isNewCase = true;
+          } else {
             if (newCubicles.length === 0) {
               newCubicles.push({ id: uid('cub'), name: 'Cubicle 1', beds: [] });
             }
@@ -2352,25 +2392,16 @@ L/O: 0
           }
         }
 
-        // Sync pending *T/I* entries with existing cubicle patients
+        // Deduplicate & sync *T/I* entries
         for (let i = 0; i < pendingTI.length; i++) {
           const ti = pendingTI[i];
-          for (let c = 0; c < newCubicles.length; c++) {
-            const cub = newCubicles[c];
-            for (let b = 0; b < cub.beds.length; b++) {
-              const bed = cub.beds[b];
-              if (bed.patient && (
-                (bed.label.toLowerCase() === ti.bedLabel.toLowerCase() && bed.patient.name.toLowerCase() === ti.patient.name.toLowerCase()) ||
-                bed.patient.name.toLowerCase() === ti.patient.name.toLowerCase()
-              )) {
-                bed.patient.isTI = true;
-                break;
-              }
-            }
+          const existing = findExistingBedPatient(newCubicles, ti);
+          if (existing) {
+            existing.isTI = true;
           }
         }
 
-        // Pad empty/small cubicles to at least 6 slots while preserving all imported beds (even >6)
+        // Pad cubicles with <6 beds using bounded for-loop (zero while loops)
         let runningStart = 1;
         for (let c = 0; c < newCubicles.length; c++) {
           const cub = newCubicles[c];
@@ -2384,12 +2415,8 @@ L/O: 0
           const base = minNum < 9999 ? Math.floor((minNum - 1) / 6) * 6 + 1 : runningStart;
           runningStart = base + 6;
 
-          let candidate = base;
-          let guard = 0;
-          while (cub.beds.length < 6 && guard < 30) {
-            guard++;
-            const lbl = 'B' + candidate;
-            candidate++;
+          for (let step = 0; step < 24 && cub.beds.length < 6; step++) {
+            const lbl = 'B' + (base + step);
             if (!existingLabels.has(lbl.toLowerCase())) {
               existingLabels.add(lbl.toLowerCase());
               cub.beds.push({ id: uid('bed'), label: lbl, patient: null });
@@ -2475,7 +2502,19 @@ L/O: 0
         }
       }
 
-      // ==================== 8. EVENT LISTENERS ====================
+      function sendToWhatsApp() {
+        try {
+          const text = compileWhatsAppText();
+          const url = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(text);
+          window.open(url, '_blank', 'noopener,noreferrer');
+          showToast('Opening WhatsApp — choose your group to send!', '✈️');
+        } catch (err) {
+          console.error('WhatsApp send error:', err);
+          showToast('Could not open WhatsApp — try Copy WhatsApp instead', '⚠️');
+        }
+      }
+
+      // ==================== 7. EVENT LISTENERS ====================
       ['meta-ward', 'meta-date', 'meta-time', 'meta-peri'].forEach(function (id) {
         document.getElementById(id).addEventListener('input', function (e) {
           const key = id.replace('meta-', '');
@@ -2488,7 +2527,7 @@ L/O: 0
         const now = new Date();
         const d = now.getDate();
         const m = now.getMonth() + 1;
-        const y = String(now.getFullYear()).slice(-2);
+        const y = now.getFullYear();
         const hh = String(now.getHours()).padStart(2, '0');
         const mm = String(now.getMinutes()).padStart(2, '0');
         state.meta.date = d + '/' + m + '/' + y;
@@ -2501,6 +2540,8 @@ L/O: 0
       document.getElementById('btn-add-cubicle').addEventListener('click', openAddCubicleModal);
       document.getElementById('btn-copy-wa').addEventListener('click', copyWhatsApp);
       document.getElementById('btn-copy-wa-2').addEventListener('click', copyWhatsApp);
+      document.getElementById('btn-send-wa').addEventListener('click', sendToWhatsApp);
+      document.getElementById('btn-send-wa-2').addEventListener('click', sendToWhatsApp);
 
       document.getElementById('btn-new-shift').addEventListener('click', function () {
         openConfirm(
@@ -2518,20 +2559,6 @@ L/O: 0
             state.movements = { discharge: [], to: [], lo: [] };
             saveState();
             showToast('New shift started!');
-          }
-        );
-      });
-
-      document.getElementById('btn-reset-sample').addEventListener('click', function () {
-        openConfirm(
-          'Reset to Sample Ward 2C Data?',
-          'Replaces your current ward data with the default Ward 2C sample census.',
-          function () {
-            state = createSampleState();
-            activeTeamFilter = 'all';
-            collapsedCubicles = {};
-            saveState();
-            showToast('Sample Ward 2C restored');
           }
         );
       });
@@ -2603,12 +2630,6 @@ L/O: 0
         if (specModalBtn) {
           modalSpecialist = specModalBtn.dataset.modalSpec;
           renderModalSpecialistPicker();
-          return;
-        }
-
-        const mvBedBtn = e.target.closest('[data-mv-bed]');
-        if (mvBedBtn) {
-          document.getElementById('mv-bed').value = mvBedBtn.dataset.mvBed;
           return;
         }
 
@@ -2719,8 +2740,6 @@ L/O: 0
               isTI: p.isTI
             });
           }
-        } else if (action === 'move-bed') {
-          openMoveModal(cubId, bedId);
         } else if (action === 'to-movement') {
           const cub = findCubicle(cubId);
           const bed = findBed(cub, bedId);
@@ -2954,31 +2973,6 @@ L/O: 0
         document.getElementById('rename-cubicle-modal').classList.add('hidden');
       });
 
-      // Move bed form
-      document.getElementById('mv-cubicle').addEventListener('change', renderMoveBedChips);
-      document.getElementById('move-form').addEventListener('submit', function (e) {
-        e.preventDefault();
-        const srcCub = findCubicle(document.getElementById('mv-src-cubicle').value);
-        const srcBed = findBed(srcCub, document.getElementById('mv-src-bed').value);
-        const dstCub = findCubicle(document.getElementById('mv-cubicle').value);
-        const dstLabel = cleanBedLabel(document.getElementById('mv-bed').value);
-
-        if (!srcBed || !srcBed.patient || !dstCub || !dstLabel) return;
-        const movingPatient = srcBed.patient;
-        srcBed.patient = null;
-
-        const existingDst = findBedByLabel(dstCub, dstLabel);
-        if (existingDst) {
-          existingDst.patient = movingPatient;
-        } else {
-          dstCub.beds.push({ id: uid('bed'), label: dstLabel, patient: movingPatient });
-        }
-
-        document.getElementById('move-modal').classList.add('hidden');
-        saveState();
-        showToast('Moved ' + movingPatient.name + ' to ' + dstCub.name + ' • ' + dstLabel);
-      });
-
       // Confirm modal
       document.getElementById('btn-confirm-ok').addEventListener('click', function () {
         if (confirmHandler) confirmHandler();
@@ -2996,7 +2990,7 @@ L/O: 0
 
       document.getElementById('import-textarea').addEventListener('input', function () {
         clearTimeout(importTimer);
-        importTimer = setTimeout(updateImportPreview, 150);
+        importTimer = setTimeout(updateImportPreview, 200);
       });
 
       document.getElementById('btn-paste-clip').addEventListener('click', async function () {
@@ -3026,6 +3020,11 @@ L/O: 0
 
       document.getElementById('btn-load-sample-4a').addEventListener('click', function () {
         document.getElementById('import-textarea').value = SAMPLE_4A;
+        updateImportPreview();
+      });
+
+      document.getElementById('btn-load-sample-5b').addEventListener('click', function () {
+        document.getElementById('import-textarea').value = SAMPLE_5B;
         updateImportPreview();
       });
 
